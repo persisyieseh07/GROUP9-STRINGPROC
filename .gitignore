@@ -1,0 +1,12 @@
+# Compiled program
+stringproc
+*.o
+
+# Build files
+build/
+
+# VS Code settings
+.vscode/
+
+# Temporary files
+*.tmp
