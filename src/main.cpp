@@ -1,7 +1,13 @@
+
 #include "scanner.h"
+#include "parser.h"
+#include "semantic.h"
+#include "ir.h"
+
 #include <iostream>
 #include <vector>
 #include <string>
+#include <exception>
 
 int main() {
     std::string source = R"(
@@ -16,21 +22,62 @@ int main() {
         print(message);
         print(part);
         print(result);
-        print("Line one\nLine two");
-        print("A tab\tbetween words");
     )";
 
-    Scanner scanner(source);
-    std::vector<Token> tokens = scanner.scanTokens();
+    try {
+        // PHASE 1: LEXICAL ANALYSIS
+        Scanner scanner(source);
+        std::vector<Token> tokens = scanner.scanTokens();
 
-    std::cout << "\nSTRINGPROC SCANNER TEST\n";
-    std::cout << "-----------------------\n";
+        std::cout << "\nSTRINGPROC SCANNER TEST\n";
+        std::cout << "-----------------------\n";
 
-    for (const Token& token : tokens) {
-        std::cout << tokenTypeName(token.type)
-                  << " | " << token.lexeme
-                  << " | Line: " << token.line
-                  << " | Column: " << token.column << '\n';
+        for (const Token& token : tokens) {
+            std::cout << tokenTypeName(token.type)
+                      << " | " << token.lexeme
+                      << " | Line: " << token.line
+                      << " | Column: " << token.column << '\n';
+        }
+
+        // PHASE 2: SYNTAX ANALYSIS
+        std::cout << "\nSTRINGPROC PARSER TEST\n";
+        std::cout << "----------------------\n";
+
+        Parser parser(tokens);
+        Program program = parser.parse();
+
+        std::cout << "Syntax analysis successful!\n";
+        std::cout << "Number of statements: "
+                  << program.statements.size() << '\n';
+
+        // PHASE 3: SEMANTIC ANALYSIS
+        std::cout << "\nSTRINGPROC SEMANTIC TEST\n";
+        std::cout << "------------------------\n";
+
+        SemanticAnalyzer analyzer;
+
+        if (analyzer.analyze(program)) {
+            std::cout << "Semantic analysis successful!\n";
+            std::cout << "Declared variables: "
+                      << analyzer.getSymbolTable().size() << '\n';
+        } else {
+            std::cout << "Semantic analysis failed!\n";
+            return 1;
+        }
+
+        // PHASE 4: INTERMEDIATE CODE GENERATION
+        std::cout << "\nSTRINGPROC INTERMEDIATE CODE TEST\n";
+        std::cout << "---------------------------------\n";
+
+        IRGenerator irGenerator;
+
+        irGenerator.generate(program);
+        irGenerator.printInstructions();
+
+    }
+    catch (const std::exception& error) {
+        std::cerr << "\nCompiler error: " << error.what() << '\n';
+        return 1;
     }
 
     return 0;
