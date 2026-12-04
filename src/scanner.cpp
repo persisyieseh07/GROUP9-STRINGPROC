@@ -4,6 +4,8 @@
 #include <cctype>
 #include <iostream>
 #include <unordered_map>
+#include <stdexcept>
+#include <string>
 
 Scanner::Scanner(const std::string& sourceCode)
     : source(sourceCode) {}
@@ -116,27 +118,33 @@ void Scanner::scanIdentifier() {
 
 void Scanner::scanString() {
     while (!isAtEnd() && peek() != '"') {
+
         if (peek() == '\n') {
-            std::cerr << "Lexical error at line " << line
-                      << ", column " << column
-                      << ": unterminated string literal\n";
-            return;
+            throw std::runtime_error(
+                "Lexical error at line " + std::to_string(line) +
+                ", column " + std::to_string(column) +
+                ": unterminated string literal"
+            );
         }
 
         if (peek() == '\\') {
             advance();
 
-            if (isAtEnd()) break;
+            if (isAtEnd()) {
+                break;
+            }
 
             char escaped = advance();
 
             if (escaped != 'n' && escaped != 't' &&
                 escaped != 'r' && escaped != '\\' &&
                 escaped != '"') {
-                std::cerr << "Lexical error at line " << line
-                          << ", column " << column
-                          << ": invalid escape sequence\n";
-                return;
+
+                throw std::runtime_error(
+                    "Lexical error at line " + std::to_string(line) +
+                    ", column " + std::to_string(column) +
+                    ": invalid escape sequence"
+                );
             }
         } else {
             advance();
@@ -144,10 +152,11 @@ void Scanner::scanString() {
     }
 
     if (isAtEnd()) {
-        std::cerr << "Lexical error at line " << startLine
-                  << ", column " << startColumn
-                  << ": unterminated string literal\n";
-        return;
+        throw std::runtime_error(
+            "Lexical error at line " + std::to_string(startLine) +
+            ", column " + std::to_string(startColumn) +
+            ": unterminated string literal"
+        );
     }
 
     advance();
@@ -156,37 +165,44 @@ void Scanner::scanString() {
 
 void Scanner::scanChar() {
     if (isAtEnd() || peek() == '\n') {
-        std::cerr << "Lexical error at line " << startLine
-                  << ": unterminated character literal\n";
-        return;
+        throw std::runtime_error(
+            "Lexical error at line " + std::to_string(startLine) +
+            ", column " + std::to_string(startColumn) +
+            ": unterminated character literal"
+        );
     }
 
     if (peek() == '\\') {
         advance();
 
-        if (isAtEnd()) return;
+        if (isAtEnd()) {
+            throw std::runtime_error(
+                "Lexical error: incomplete character escape"
+            );
+        }
 
         char escaped = advance();
 
         if (escaped != 'n' && escaped != 't' &&
             escaped != 'r' && escaped != '\\' &&
             escaped != '\'') {
-            std::cerr << "Lexical error at line " << line
-                      << ": invalid character escape\n";
-            return;
+
+            throw std::runtime_error(
+                "Lexical error at line " + std::to_string(line) +
+                ", column " + std::to_string(column) +
+                ": invalid character escape"
+            );
         }
     } else {
         advance();
     }
 
     if (peek() != '\'') {
-        std::cerr << "Lexical error at line " << line
-                  << ": character literal must contain one character\n";
-        while (!isAtEnd() && peek() != '\'' && peek() != '\n') {
-            advance();
-        }
-        if (peek() == '\'') advance();
-        return;
+        throw std::runtime_error(
+            "Lexical error at line " + std::to_string(line) +
+            ", column " + std::to_string(column) +
+            ": character literal must contain one character"
+        );
     }
 
     advance();
@@ -213,8 +229,11 @@ void Scanner::scanToken() {
             break;
 
         case '!':
-            if (match('=')) addToken(TokenType::NOT_EQUAL);
-            else addToken(TokenType::INVALID);
+            if (match('=')) {
+                addToken(TokenType::NOT_EQUAL);
+            } else {
+                addToken(TokenType::INVALID);
+            }
             break;
 
         case '<':
@@ -225,8 +244,13 @@ void Scanner::scanToken() {
             addToken(match('=') ? TokenType::GREATER_EQUAL : TokenType::GREATER);
             break;
 
-        case '"': scanString(); break;
-        case '\'': scanChar(); break;
+        case '"':
+            scanString();
+            break;
+
+        case '\'':
+            scanChar();
+            break;
 
         default:
             if (isDigit(c)) {
@@ -234,10 +258,11 @@ void Scanner::scanToken() {
             } else if (isAlpha(c)) {
                 scanIdentifier();
             } else {
-                std::cerr << "Lexical error at line " << startLine
-                          << ", column " << startColumn
-                          << ": unexpected character '" << c << "'\n";
-                addToken(TokenType::INVALID);
+                throw std::runtime_error(
+                    "Lexical error at line " + std::to_string(startLine) +
+                    ", column " + std::to_string(startColumn) +
+                    ": unexpected character '" + c + "'"
+                );
             }
     }
 }
