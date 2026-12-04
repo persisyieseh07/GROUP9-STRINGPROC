@@ -4,6 +4,8 @@
 #include "semantic.h"
 #include "ir.h"
 #include "optimiser.h"
+#include "codegen.h"
+#include "vm.h"
 
 #include <iostream>
 #include <vector>
@@ -96,6 +98,29 @@ for (const auto& instruction : optimisedCode) {
 
     std::cout << '\n';
 }
+
+        // PHASE 6: TARGET CODE GENERATION
+        std::cout << "\nSTRINGPROC TARGET CODE GENERATION\n";
+        std::cout << "---------------------------------\n";
+
+        CodeGenerator codeGenerator;
+
+        std::vector<TargetInstruction> targetCode =
+            codeGenerator.generate(optimisedCode);
+
+        std::cout << "Target code generated successfully!\n";
+        codeGenerator.printTargetCode();
+
+        // PHASE 7: VIRTUAL MACHINE EXECUTION
+        std::cout << "\nSTRINGPROC VIRTUAL MACHINE\n";
+        std::cout << "--------------------------\n";
+
+        VirtualMachine vm;
+        vm.execute(targetCode);
+
+        std::cout << "Virtual machine execution completed!\n";
+
+
 
     }
     catch (const std::exception& error) {
