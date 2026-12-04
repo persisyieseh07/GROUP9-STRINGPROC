@@ -47,11 +47,46 @@ void VirtualMachine::execute(
             variables[instruction.operand] = 0;
         }
 
-        else if (instruction.opcode == "PUSH_STRING") {
-            const std::string& value = instruction.operand;
+       
+else if (instruction.opcode == "PUSH_STRING") {
+    const std::string& value = instruction.operand;
 
-            push(value.substr(1, value.size() - 2));
+    std::string raw = value.substr(1, value.size() - 2);
+    std::string decoded;
+
+    for (size_t i = 0; i < raw.size(); ++i) {
+        if (raw[i] == '\\' && i + 1 < raw.size()) {
+            char next = raw[++i];
+
+            switch (next) {
+                case 'n':
+                    decoded += '\n';
+                    break;
+                case 't':
+                    decoded += '\t';
+                    break;
+                case 'r':
+                    decoded += '\r';
+                    break;
+                case '\\':
+                    decoded += '\\';
+                    break;
+                case '"':
+                    decoded += '"';
+                    break;
+                default:
+                    decoded += '\\';
+                    decoded += next;
+                    break;
+            }
+        } else {
+            decoded += raw[i];
         }
+    }
+
+    push(decoded);
+}
+
 
         else if (instruction.opcode == "PUSH_INT") {
             push(std::stoi(instruction.operand));

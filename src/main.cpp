@@ -11,21 +11,28 @@
 #include <vector>
 #include <string>
 #include <exception>
+#include <fstream>
+#include <sstream>
 
-int main() {
-    std::string source = R"(
-        string first = "Hello";
-        string second = "World";
-        string message = first + second;
+int main(int argc, char* argv[]) {
 
-        int size = length(message);
-        string part = substring(message, 0, 5);
-        int result = compare(first, second);
+    // Read the source file supplied in the command
+    if (argc < 2) {
+        std::cerr << "Usage: ./stringproc <source-file>\n";
+        return 1;
+    }
 
-        print(message);
-        print(part);
-        print(result);
-    )";
+    std::ifstream file(argv[1]);
+
+    if (!file.is_open()) {
+        std::cerr << "Error: Could not open file: " << argv[1] << '\n';
+        return 1;
+    }
+
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    std::string source = buffer.str();
+    file.close();
 
     try {
         // PHASE 1: LEXICAL ANALYSIS
@@ -59,45 +66,45 @@ int main() {
 
         SemanticAnalyzer analyzer;
 
-        if (analyzer.analyze(program)) {
-            std::cout << "Semantic analysis successful!\n";
-            std::cout << "Declared variables: "
-                      << analyzer.getSymbolTable().size() << '\n';
-        } else {
+        if (!analyzer.analyze(program)) {
             std::cout << "Semantic analysis failed!\n";
             return 1;
         }
+
+        std::cout << "Semantic analysis successful!\n";
+        std::cout << "Declared variables: "
+                  << analyzer.getSymbolTable().size() << '\n';
 
         // PHASE 4: INTERMEDIATE CODE GENERATION
         std::cout << "\nSTRINGPROC INTERMEDIATE CODE TEST\n";
         std::cout << "---------------------------------\n";
 
         IRGenerator irGenerator;
-
         irGenerator.generate(program);
         irGenerator.printInstructions();
+
         // PHASE 5: CODE OPTIMISATION
-std::cout << "\nSTRINGPROC OPTIMISATION TEST\n";
-std::cout << "----------------------------\n";
+        std::cout << "\nSTRINGPROC OPTIMISATION TEST\n";
+        std::cout << "----------------------------\n";
 
-Optimiser optimiser;
+        Optimiser optimiser;
 
-std::vector<IRInstruction> optimisedCode =
-    optimiser.optimise(irGenerator.generate(program));
+        std::vector<IRInstruction> optimisedCode =
+            optimiser.optimise(irGenerator.generate(program));
 
-std::cout << "Optimisation completed successfully!\n";
-std::cout << "Optimised instructions:\n";
+        std::cout << "Optimisation completed successfully!\n";
+        std::cout << "Optimised instructions:\n";
 
-for (const auto& instruction : optimisedCode) {
-    std::cout << instruction.op << " | "
-              << instruction.result << " | ";
+        for (const auto& instruction : optimisedCode) {
+            std::cout << instruction.op << " | "
+                      << instruction.result << " | ";
 
-    for (const auto& argument : instruction.args) {
-        std::cout << argument << " ";
-    }
+            for (const auto& argument : instruction.args) {
+                std::cout << argument << " ";
+            }
 
-    std::cout << '\n';
-}
+            std::cout << '\n';
+        }
 
         // PHASE 6: TARGET CODE GENERATION
         std::cout << "\nSTRINGPROC TARGET CODE GENERATION\n";
@@ -119,8 +126,6 @@ for (const auto& instruction : optimisedCode) {
         vm.execute(targetCode);
 
         std::cout << "Virtual machine execution completed!\n";
-
-
 
     }
     catch (const std::exception& error) {
