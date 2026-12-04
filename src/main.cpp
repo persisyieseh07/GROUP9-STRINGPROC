@@ -3,6 +3,7 @@
 #include "parser.h"
 #include "semantic.h"
 #include "ir.h"
+#include "optimiser.h"
 
 #include <iostream>
 #include <vector>
@@ -73,6 +74,28 @@ int main() {
 
         irGenerator.generate(program);
         irGenerator.printInstructions();
+        // PHASE 5: CODE OPTIMISATION
+std::cout << "\nSTRINGPROC OPTIMISATION TEST\n";
+std::cout << "----------------------------\n";
+
+Optimiser optimiser;
+
+std::vector<IRInstruction> optimisedCode =
+    optimiser.optimise(irGenerator.generate(program));
+
+std::cout << "Optimisation completed successfully!\n";
+std::cout << "Optimised instructions:\n";
+
+for (const auto& instruction : optimisedCode) {
+    std::cout << instruction.op << " | "
+              << instruction.result << " | ";
+
+    for (const auto& argument : instruction.args) {
+        std::cout << argument << " ";
+    }
+
+    std::cout << '\n';
+}
 
     }
     catch (const std::exception& error) {
