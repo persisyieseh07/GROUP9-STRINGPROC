@@ -160,6 +160,7 @@ void SemanticAnalyzer::analyzeStatement(const Stmt* statement) {
 // Run semantic analysis on the complete program
 bool SemanticAnalyzer::analyze(const Program& program) {
     hasErrors = false;
+    symbolTable.clear();
 
     for (const auto& statement : program.statements) {
         analyzeStatement(statement.get());

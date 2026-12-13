@@ -26,6 +26,8 @@ public:
 
     // Get the number of declared variables
     std::size_t size() const;
-};
 
-#endif
+    // Clear all stored variables
+    void clear();
+};
+#endif  // SYMBOL_TABLE_H

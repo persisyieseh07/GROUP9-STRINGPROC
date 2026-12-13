@@ -229,12 +229,16 @@ void Scanner::scanToken() {
             break;
 
         case '!':
-            if (match('=')) {
-                addToken(TokenType::NOT_EQUAL);
-            } else {
-                addToken(TokenType::INVALID);
-            }
-            break;
+    if (match('=')) {
+        addToken(TokenType::NOT_EQUAL);
+    } else {
+        throw std::runtime_error(
+            "Lexical error at line " + std::to_string(startLine) +
+            ", column " + std::to_string(startColumn) +
+            ": unexpected character '!'; did you mean '!='?"
+        );
+    }
+    break;
 
         case '<':
             addToken(match('=') ? TokenType::LESS_EQUAL : TokenType::LESS);

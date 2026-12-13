@@ -30,3 +30,7 @@ std::string SymbolTable::getType(const std::string& name) const {
 std::size_t SymbolTable::size() const {
     return symbols.size();
 }
+
+void SymbolTable::clear() {
+    symbols.clear();
+}
