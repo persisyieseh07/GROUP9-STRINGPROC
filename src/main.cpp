@@ -106,6 +106,12 @@ int main(int argc, char* argv[]) {
             std::cout << '\n';
         }
 
+        // PHASE 5B: BASIC BLOCKS AND CONTROL FLOW GRAPH
+        std::vector<BasicBlock> basicBlocks =
+            optimiser.buildBasicBlocks(optimisedCode);
+
+        optimiser.printControlFlowGraph(basicBlocks);
+
         // PHASE 6: TARGET CODE GENERATION
         std::cout << "\nSTRINGPROC TARGET CODE GENERATION\n";
         std::cout << "---------------------------------\n";
